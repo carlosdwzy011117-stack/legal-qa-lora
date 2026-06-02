@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+venv/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Data & Models（重要！不要把数据和模型 push 上去）
+data/
+outputs/
+*.bin
+*.safetensors
+.cache/
+
+# Logs
+*.log
+wandb/
+runs/
+
+# OS
+.DS_Store
+Thumbs.db
