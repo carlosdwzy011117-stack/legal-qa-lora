@@ -1,0 +1,52 @@
+# LoRA 微调超参配置
+# 设计原则：所有可调参数集中此文件，训练脚本 import 它，便于复现和消融实验
+
+# ===== 模型路径 =====
+model_path: "models/Qwen2.5-1.5B-Instruct"
+
+# ===== 数据路径 =====
+train_data: "data/processed/train.jsonl"
+val_data: "data/processed/val.jsonl"
+
+# ===== LoRA 超参 =====
+lora:
+  r: 8                  # LoRA 秩
+  alpha: 16             # 缩放因子，常见 alpha = 2 * r
+  dropout: 0.05         # LoRA dropout
+  target_modules:       # 加 LoRA 的层（Qwen2.5 注意力 + MLP 全覆盖）
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+
+# ===== 训练超参 =====
+training:
+  output_dir: "outputs/lora-final"   # 100 条小数据跑通用 lora-test，全量训练改成 lora-final
+  num_train_epochs: 3
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 4    # 等效 batch_size = 2 * 4 = 8
+  learning_rate: 1.0e-4
+  warmup_ratio: 0.05                # 前 5% steps 做 warmup
+  lr_scheduler_type: "cosine"       # cosine 衰减比 linear 更平滑
+  weight_decay: 0.01                # 正则化
+  logging_steps: 10
+  save_steps: 100
+  save_total_limit: 2               # 最多保留 2 个 checkpoint，省磁盘
+  fp16: true                        # 混合精度训练，省显存
+  gradient_checkpointing: true      # 用计算换显存
+  report_to: "none"                 # 不上 wandb（避免在线注册问题）
+  seed: 42
+
+# ===== 数据处理超参 =====
+data:
+  max_length: 1024
+  max_samples_train: null   # 用全部 7200 条）
+  max_samples_val: 200
+
+# ===== Tokenizer/Prompt 配置 =====
+prompt:
+  system: "你是一个专业的法律顾问，请根据用户的法律问题给出专业、准确的回答。"
